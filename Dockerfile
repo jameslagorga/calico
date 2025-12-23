@@ -56,13 +56,13 @@ RUN ldconfig
 
 WORKDIR /
 
-RUN git clone https://ceres-solver.googlesource.com/ceres-solver
+RUN git clone --recurse-submodules https://ceres-solver.googlesource.com/ceres-solver
 
 WORKDIR /ceres-build/
 
 RUN cmake /ceres-solver
 
-RUN make -j4
+RUN make -j8
 
 RUN make install
 
@@ -98,17 +98,18 @@ RUN ldconfig
 
 WORKDIR /
 
-RUN git clone https://github.com/amy-tabb/calico.git
+COPY src /calico/src
 
 WORKDIR /calico/build/
 
 RUN cmake /calico/src
 
-RUN make -j4
+RUN make -j8
 
 RUN ldconfig
 
-WORKDIR /docker_dir/
-
-WORKDIR /calico/build/
+COPY calibrate.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/calibrate.sh
+ENTRYPOINT ["/usr/local/bin/calibrate.sh"]
+CMD []
 

@@ -623,7 +623,7 @@ void MultipleCameraCalibration(const string& input_dir, const string& output_dir
 
     out_trace << "Selected k " << selectedk << endl;
 
-    int number_iters_local = 10;
+    int number_iters_local = 100;
     vector<int> equation_order;
     vector<int> equations_per_iter;
     int var_accumulator = 0;
@@ -706,7 +706,7 @@ void MultipleCameraCalibration(const string& input_dir, const string& output_dir
 
     int number_equations = equation_order.size();
     int number_equations_before_solve = int(round(percentage_global_rp*float(number_equations)));
-    int number_iters_rp = 10;
+    int number_iters_rp = 100;
 
     // ceres class already has all of the variables.  But we need them in the format for the reprojection problem.
     CPC.SetUpXForReprojectionError(MC);

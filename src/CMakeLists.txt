@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 #set(CMAKE_C_COMPILER "gcc-8")
 #set(CMAKE_CXX_COMPILER "g++-8")
 
-project(calico-dec2023)
+project(calico)
 
 include(CMakePrintHelpers)
 
@@ -28,9 +28,9 @@ link_directories(${apriltag_LIBDIR})
 set(my_USUAL_FLAGS  -Wextra -Wall -g3 -O3 -fopenmp CACHE STRING "; non-profiling compile flags")
 set(my_USUAL_LINKER_FLAGS CACHE STRING "; non-profiling linker flags")
 
-set(CALICO_EXE calico-dec2023)
+set(CALICO_EXE calico)
 
-set(COMPERROR_EXE compute-dec2023)
+set(COMPERROR_EXE compute-error)
 
 set(calico_SOURCES
 calico.cpp
@@ -96,7 +96,7 @@ target_compile_features(${CALICO_EXE} PRIVATE cxx_std_17)
 
 target_compile_options(${CALICO_EXE} PRIVATE ${my_USUAL_FLAGS})
 
-target_link_libraries(${CALICO_EXE} ${CERES_LIBRARIES} Eigen3::Eigen gomp ${OpenCV_LIBS} ${apriltags_LIBRARIES} ${apriltag_LIBRARIES})
+target_link_libraries(${CALICO_EXE} ${CERES_LIBRARIES} Eigen3::Eigen gomp ${OpenCV_LIBS} ${apriltags_LIBRARIES} ${apriltag_LIBRARIES} glog)
 
 ################ installs #############################
 

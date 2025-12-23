@@ -25,10 +25,10 @@ bool readAprilTagSpecificationFile(string filename, patternParameters &params) {
 
 
 bool readCharucoSpecificationFile(string filename, patternParameters &params) {
-    FileStorage fs(filename, FileStorage::READ);
+    FileStorage fs(filename, FileStorage::READ | FileStorage::FORMAT_JSON);
     if(!fs.isOpened())
         return false;
-   // fs["type"] >> params.type;
+    fs["type"] >> params.type;
     fs["squaresX"] >> params.squaresX;
     fs["squaresY"] >> params.squaresY;
     fs["squareLength"] >> params.squareLength;

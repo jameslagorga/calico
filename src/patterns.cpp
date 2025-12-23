@@ -307,10 +307,11 @@ void PatternsCreated::ConstructCharucoVersionNoRotate(const string& read_dir, co
 
 
     // read from yaml., no generate.
-    string spec_file_path = read_dir + "network_specification_file.yaml";
+    string spec_file_path = read_dir + "network_specification_file.json";
+    cout << "[*] Reading charuco specification file: " << spec_file_path << endl;
     bool valid = readCharucoSpecificationFile(spec_file_path, pp);
 
-    string filename_write = write_dir + "network_specification_file.yaml";
+    string filename_write = write_dir + "network_specification_file.json";
 
     CopyFile(spec_file_path, filename_write);
 
@@ -332,6 +333,7 @@ void PatternsCreated::ConstructCharucoVersionNoRotate(const string& read_dir, co
 
     detectorParams = aruco::DetectorParameters::create();
 
+    cout << "[*] Reading detector parameters file: " << src_file << endl;
     bool readOk = readDetectorParameters(src_file, detectorParams);
     if(!readOk) {
         cout << "Invalid detector parameters file, quitting " << src_file << endl;
