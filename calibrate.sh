@@ -2,23 +2,30 @@
 set -ex
 
 echo "Starting calico calibration job"
-INPUT_DIR=/tmp/calico_input
+INPUT_DIR=${INPUT_DIR:-/tmp/calico_input}
 OUTPUT_DIR="/mnt/nfs/calibration/calico_output_$(date +%Y%m%d-%H%M%S)"
 mkdir -p $INPUT_DIR/data/camera_0 $INPUT_DIR/data/camera_1 $INPUT_DIR/data/camera_2
 mkdir -p $OUTPUT_DIR
 
-# Process camera streams
+# Check if images are already populated (from calibration_consumer.py)
+# If external directories exist and have images, use them
+# Otherwise, fall back to tarball extraction for backward compatibility
 for i in 0 1 2; do
-  echo "Processing camera $i"
-  STREAM_DIR="/mnt/nfs/streams/jpeg/live-stream-camera-$i"
-  TARBALL=$(find "$STREAM_DIR" -name '*.tar.gz' -o -name '*.tar' -printf '%T@ %p\n' | sort -nr | sed -n '2p' | cut -d' ' -f2-)
-  if [ -z "$TARBALL" ]; then
-      echo "Error: No tarball found in $STREAM_DIR"
-      exit 1
+  EXTERNAL_DIR="$INPUT_DIR/data/camera_$i/external"
+  if [ -d "$EXTERNAL_DIR" ] && [ "$(ls -A $EXTERNAL_DIR 2>/dev/null)" ]; then
+    echo "Using existing images in $EXTERNAL_DIR for camera $i"
+  else
+    echo "No images found in $EXTERNAL_DIR, falling back to tarball extraction for camera $i"
+    STREAM_DIR="/mnt/nfs/streams/jpeg/live-stream-camera-$i"
+    TARBALL=$(find "$STREAM_DIR" -name '*.tar.gz' -o -name '*.tar' -printf '%T@ %p\n' | sort -nr | sed -n '2p' | cut -d' ' -f2-)
+    if [ -z "$TARBALL" ]; then
+        echo "Error: No tarball found in $STREAM_DIR and no images in $EXTERNAL_DIR"
+        exit 1
+    fi
+    mkdir -p "$EXTERNAL_DIR"
+    echo "Extracting $TARBALL to $EXTERNAL_DIR"
+    tar -xf "$TARBALL" -C "$EXTERNAL_DIR"
   fi
-  mkdir -p "$INPUT_DIR/data/camera_$i/external"
-  echo "Extracting $TARBALL to $INPUT_DIR/data/camera_$i/external"
-  tar -xf "$TARBALL" -C "$INPUT_DIR/data/camera_$i/external"
 done
 
 # Create configuration files from JSON
